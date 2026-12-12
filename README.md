@@ -17,7 +17,7 @@ just install
 
 Install [PrettyUI](https://mod.io/g/runescape/m/prettyui) once in the beta client via Settings ribbon > Plugins.
 
-The beta client folder defaults to `/mnt/c/ProgramData/Jagex/RuneScape-BETA` (WSL) or `~/Jagex/RuneScape-BETA` (macOS). Set `RS_BETA_DIR` to override it.
+The beta client folder defaults to `~/Jagex/RuneScape-BETA` (macOS) or `~/.local/share/Steam/steamapps/common/RuneScape/RuneScape` (Linux, including Steam on WSL). Set `RS_BETA_DIR` to override it, e.g. `RS_BETA_DIR=/mnt/c/ProgramData/Jagex/RuneScape-BETA` for a Windows client under WSL.
 
 ## Running on macOS
 
@@ -37,4 +37,7 @@ The beta client folder defaults to `/mnt/c/ProgramData/Jagex/RuneScape-BETA` (WS
    prl cluetrainer   # after every `just install`
    ```
 
-The devtool (spawn clue scrolls, teleport; dev servers only) is installed alongside: `pon cluetrainer_devtool`.
+   Pressing `F5` in a test build also reloads the plugin, which replaces `prl cluetrainer` after the first load.
+   ```
+
+The devtool (spawn clue scrolls, teleport; dev servers only) is part of the plugin in test builds; open it with `Alt` + `F6`.

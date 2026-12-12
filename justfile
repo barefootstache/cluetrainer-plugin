@@ -1,42 +1,40 @@
 # Root of the RuneScape beta client cache (the folder containing the *.jcache files).
 # Override by setting the RS_BETA_DIR environment variable.
+#
+# The defaults are the macOS client, the Windows client under WSL, and the Steam install (Linux).
 RS_BETA_DIR := env_var_or_default("RS_BETA_DIR", if os() == "macos" {
   env_var("HOME") / "Jagex/RuneScape-BETA"
-} else {
+} else if os_family() == "windows" {
   "/mnt/c/ProgramData/Jagex/RuneScape-BETA"
+} else {
+  env_var("HOME") / ".local/share/Steam/steamapps/common/RuneScape/RuneScape"
 })
 
 DEV_PLUGINS := RS_BETA_DIR / "dev_plugins"
 
-install environment="test": check-beta-dir (package_into DEV_PLUGINS / "cluetrainer" environment)
+# Installs the plugin into the client's dev_plugins folder, replacing an existing install.
+install environment="test": check-beta-dir (check-environment environment)
     #!/usr/bin/env bash
     set -euo pipefail
 
-    install_plugin() {
-      local plugin_name="$1"
-      local target_dir="{{DEV_PLUGINS}}/$(basename "$plugin_name")"
+    TARGET="{{DEV_PLUGINS}}/cluetrainer"
 
-      if [ -d "$target_dir" ]; then
-        rm -rf "$target_dir"
-      fi
+    if [ -d "$TARGET" ]; then
+      rm -rf "$TARGET"
+    fi
 
-      cp -r "$plugin_name" "$target_dir"
-    }
+    python scripts/preprocessor/preprocess.py \
+      --input cluetrainer \
+      --output "$TARGET" \
+      ENVIRONMENT="{{environment}}"
 
-    for plugin in dependencies/dynamic/*; do
-      if [ -d "$plugin" ]; then
-        install_plugin "$plugin"
-      fi
-    done
-
-# Replaces everything in the installed plugin except the resources folder.
+# Replaces everything in the installed plugin except the resources folder, which is kept as is.
 install-light environment="test": check-beta-dir (check-environment environment)
     #!/usr/bin/env bash
     set -euo pipefail
 
     TARGET="{{DEV_PLUGINS}}/cluetrainer"
 
-    # Use preprocessor in out-of-place mode with --preserve to keep resources
     python scripts/preprocessor/preprocess.py \
       --input cluetrainer \
       --output "$TARGET" \
